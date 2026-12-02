@@ -1,3 +1,8 @@
+package restaurant.processor;
+
+import restaurant.common.*;
+import restaurant.data.*;
+
 import java.util.*;
 
 
@@ -51,12 +56,7 @@ public class RestaurantProcessor {
             }
         }
 
-        results.sort(new Comparator<RestaurantSummary>() {
-            @Override
-            public int compare(RestaurantSummary a, RestaurantSummary b) {
-                return a.restaurant.compareToIgnoreCase(b.restaurant);
-            }
-        });
+        results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
         return results;
     }
 
@@ -84,12 +84,22 @@ public class RestaurantProcessor {
     }
 
     static boolean sameText(String a, String b) {
-        return a != null && b != null && a.equals(b);
+        return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());
     }
 
     private static void requireNonBlank(String value, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " must not be empty.");
         }
+    }
+
+    public Optional<RestaurantSummary> getRestaurantInfo(String name) {
+        requireNonBlank(name, "Restaurant name");
+        for (Rating r : ratings) {
+            if (sameText(r.restaurant, name)) {
+                return Optional.of(buildSummary(r));
+            }
+        }
+        return Optional.empty();
     }
 }
