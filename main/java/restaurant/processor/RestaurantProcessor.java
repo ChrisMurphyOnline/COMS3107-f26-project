@@ -105,7 +105,7 @@ public class RestaurantProcessor {
         return Optional.empty();
     }
 
-    /** Returns matching summaries in alphabetical restaurant-name order. */
+    /** Galiette 1: Returns matching summaries in alphabetical restaurant-name order. */
     public List<RestaurantSummary> getRestaurantsInNeighborhoodAndCuisine(String neighborhood, String cuisine) {
         requireNonBlank(cuisine, "Cuisine");
         return getRestaurantsInNeighborhood(neighborhood).stream()
@@ -113,7 +113,7 @@ public class RestaurantProcessor {
                 .collect(Collectors.toList());
     }
 
-    /** Returns the highest-rated summaries for each cuisine, including ties. */
+    /** Galiette 2: Returns the highest-rated summaries for each cuisine, including ties. */
     public List<RestaurantSummary> getBestRestaurantsByCuisineInNeighborhood(String neighborhood) {
         Map<String, List<RestaurantSummary>> winnersByCuisine = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (RestaurantSummary summary : getRestaurantsInNeighborhood(neighborhood)) {
