@@ -1,5 +1,7 @@
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import restaurant.common.ZipCode;
+import restaurant.data.ZipCodeReader;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -7,12 +9,14 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
-
+import restaurant.common.*;
+import restaurant.data.*;
+import restaurant.processor.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ZipCodeReaderTest {
 
-    private static final String HEADER = "Borough,Neighborhood,ZipCode";
+    private static final String HEADER = "Borough,Neighborhood,restaurant.common.ZipCode";
 
     /** JUnit creates a fresh temp folder for each test and deletes it afterwards. */
     @TempDir
@@ -64,7 +68,7 @@ class ZipCodeReaderTest {
     @Test
     void readZipCodes_columnsInAnyOrder() throws IOException {
         String file = writeCsv(
-                "ZipCode,Borough,Neighborhood",
+                "restaurant.common.ZipCode,Borough,Neighborhood",
                 "10027,Manhattan,Harlem");
 
         ZipCode z = new ZipCodeReader(file).readZipCodes().get(0);
@@ -77,7 +81,7 @@ class ZipCodeReaderTest {
     @Test
     void readZipCodes_ignoresExtraColumns() throws IOException {
         String file = writeCsv(
-                "ID,Borough,Population,Neighborhood,ZipCode,Notes",
+                "ID,Borough,Population,Neighborhood,restaurant.common.ZipCode,Notes",
                 "1,Manhattan,100000,Harlem,10027,busy");
 
         ZipCode z = new ZipCodeReader(file).readZipCodes().get(0);
@@ -126,8 +130,8 @@ class ZipCodeReaderTest {
     // ------------------------------------------------------------------
 
     /**
-     * Documents current behavior: unlike RatingReader and InspectionReader, this reader
-     * does NOT trim values, so surrounding whitespace is kept. RestaurantProcessor trims
+     * Documents current behavior: unlike restaurant.data.RatingReader and restaurant.data.InspectionReader, this reader
+     * does NOT trim values, so surrounding whitespace is kept. restaurant.processor.RestaurantProcessor trims
      * zips and ignores case/whitespace on neighborhoods, so this is harmless downstream.
      * If you add trim() to the reader, update this test.
      */
@@ -148,7 +152,7 @@ class ZipCodeReaderTest {
     @Test
     void readZipCodes_headerNamesAreNotTrimmed_throwsIllegalStateException() throws IOException {
         String file = writeCsv(
-                " Borough , Neighborhood , ZipCode ",
+                " Borough , Neighborhood , restaurant.common.ZipCode ",
                 "Manhattan,Harlem,10027");
 
         assertThrows(IllegalStateException.class,
@@ -189,7 +193,7 @@ class ZipCodeReaderTest {
 
     /**
      * Documents current behavior: split(",") drops trailing empty fields, so a row whose
-     * LAST column (ZipCode here) is blank has too few tokens and is skipped.
+     * LAST column (restaurant.common.ZipCode here) is blank has too few tokens and is skipped.
      * If you change the reader to split(",", -1), update this test.
      */
     @Test
@@ -248,7 +252,7 @@ class ZipCodeReaderTest {
 
     @Test
     void readZipCodes_missingRequiredColumn_throwsIllegalStateException() throws IOException {
-        // No ZipCode column
+        // No restaurant.common.ZipCode column
         String file = writeCsv(
                 "Borough,Neighborhood",
                 "Manhattan,Harlem");
@@ -260,7 +264,7 @@ class ZipCodeReaderTest {
 
     @Test
     void readZipCodes_headerIsCaseSensitive() throws IOException {
-        // The expected headers are "Borough", "Neighborhood", "ZipCode"
+        // The expected headers are "Borough", "Neighborhood", "restaurant.common.ZipCode"
         String file = writeCsv(
                 "BOROUGH,NEIGHBORHOOD,ZIPCODE",
                 "Manhattan,Harlem,10027");

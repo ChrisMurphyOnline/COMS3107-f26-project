@@ -1,5 +1,7 @@
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import restaurant.common.Rating;
+import restaurant.data.RatingReader;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -9,6 +11,9 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
+import restaurant.common.*;
+import restaurant.data.*;
+import restaurant.processor.*;
 
 class RatingReaderTest {
 

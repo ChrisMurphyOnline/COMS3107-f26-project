@@ -1,4 +1,11 @@
+package restaurant.processor;
+
+import restaurant.common.*;
+import restaurant.data.*;
+
+import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 public class RestaurantProcessor {
@@ -51,12 +58,7 @@ public class RestaurantProcessor {
             }
         }
 
-        results.sort(new Comparator<RestaurantSummary>() {
-            @Override
-            public int compare(RestaurantSummary a, RestaurantSummary b) {
-                return a.restaurant.compareToIgnoreCase(b.restaurant);
-            }
-        });
+        results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
         return results;
     }
 
@@ -84,12 +86,62 @@ public class RestaurantProcessor {
     }
 
     static boolean sameText(String a, String b) {
-        return a != null && b != null && a.equals(b);
+        return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());
     }
 
     private static void requireNonBlank(String value, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(label + " must not be empty.");
         }
+    }
+
+    public Optional<RestaurantSummary> getRestaurantInfo(String name) {
+        requireNonBlank(name, "Restaurant name");
+        for (Rating r : ratings) {
+            if (sameText(r.restaurant, name)) {
+                return Optional.of(buildSummary(r));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Galiette 1: Returns matching summaries in alphabetical restaurant-name order. */
+    public List<RestaurantSummary> getRestaurantsInNeighborhoodAndCuisine(String neighborhood, String cuisine) {
+        requireNonBlank(cuisine, "Cuisine");
+        return getRestaurantsInNeighborhood(neighborhood).stream()
+                .filter(summary -> sameText(summary.cuisine, cuisine))
+                .collect(Collectors.toList());
+    }
+
+    /** Galiette 2: Returns the highest-rated summaries for each cuisine, including ties. */
+    public List<RestaurantSummary> getBestRestaurantsByCuisineInNeighborhood(String neighborhood) {
+        Map<String, List<RestaurantSummary>> winnersByCuisine = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (RestaurantSummary summary : getRestaurantsInNeighborhood(neighborhood)) {
+            if (summary.cuisine == null || summary.cuisine.isBlank()) {
+                throw new IllegalStateException("Missing cuisine for " + summary.restaurant + ".");
+            }
+            BigDecimal score;
+            try {
+                score = new BigDecimal(Objects.toString(summary.rating, "").trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalStateException("Invalid review rating for " + summary.restaurant + ".", e);
+            }
+
+            String cuisine = summary.cuisine.trim();
+            List<RestaurantSummary> winners = winnersByCuisine.get(cuisine);
+            if (winners == null) {
+                winnersByCuisine.put(cuisine, new ArrayList<>(List.of(summary)));
+                continue;
+            }
+
+            int comparison = score.compareTo(new BigDecimal(winners.get(0).rating.trim()));
+            if (comparison > 0) {
+                winners.clear();
+            }
+            if (comparison >= 0) {
+                winners.add(summary);
+            }
+        }
+        return winnersByCuisine.values().stream().flatMap(List::stream).collect(Collectors.toList());
     }
 }

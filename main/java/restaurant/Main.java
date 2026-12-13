@@ -1,3 +1,9 @@
+package restaurant;
+
+import restaurant.data.*;
+import restaurant.processor.*;
+import restaurant.ui.*;
+
 public class Main {
     public static void main(String[] args){
         InspectionReader ir = new InspectionReader("inspections.csv");
