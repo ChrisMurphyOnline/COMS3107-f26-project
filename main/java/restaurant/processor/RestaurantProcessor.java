@@ -76,14 +76,7 @@ public class RestaurantProcessor {
         return results;
     }
 
-    /**
-     * Feature 3: builds a report for every restaurant in the neighborhood.
-     * Reuses getRestaurantsInNeighborhood(), which already validates the input
-     * (IllegalArgumentException if null/blank) and matches case-insensitively.
-     *
-     * @return the report, or Optional.empty() if the neighborhood has no restaurants
-     * @throws IllegalStateException if a field has no numeric values to average
-     */
+    //Feature 3: builds a report for every restaurant in the neighborhood
     public Optional<NeighborhoodReport> getNeighborhoodReport(String neighborhood) {
         if (neighborhood == null) {
             throw new IllegalArgumentException("Neighborhood must not be null.");
@@ -146,6 +139,30 @@ public class RestaurantProcessor {
 
         return Optional.of(new NeighborhoodReport(
                 neighborhood.trim(), count, avgRating, avgScore, avgPrice, topCuisines));
+    }
+
+    // Feature 4: Restaurants by Price level
+    public List<RestaurantSummary> getRestaurantsByPriceLevel(String neighborhood, int price) {
+        if (neighborhood == null) {
+            throw new IllegalArgumentException("Neighborhood must not be null.");
+        }
+        if (price < 1 || price > 4) {
+            throw new IllegalArgumentException("Price level must be between 1 and 4.");
+        }
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (RestaurantSummary r : getRestaurantsInNeighborhood(neighborhood)) {
+            try {
+                if (Integer.parseInt(r.priceLevel.trim()) <= price) {
+                    results.add(r);
+                }
+            } catch (NumberFormatException e) {
+                // skip malformed price level
+            }
+        }
+        // sort highest price first
+        results.sort((r1, r2) -> Integer.compare(
+                Integer.parseInt(r2.priceLevel.trim()), Integer.parseInt(r1.priceLevel.trim())));
+        return results;
     }
 
     // ---------------------------------------------------------------------

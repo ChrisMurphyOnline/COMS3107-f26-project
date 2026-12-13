@@ -3,6 +3,7 @@ package restaurant.ui;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+
 import restaurant.common.Inspection;
 import restaurant.common.NeighborhoodReport;
 import restaurant.common.RestaurantSummary;
@@ -81,8 +82,33 @@ public class UI {
         System.out.println(result.get());
     }
 
+    public void doRestaurantsByPriceLevel(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String name = scanner.nextLine().trim();
+        if (name.isBlank()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+        List<RestaurantSummary> result;
+        while (true) {
+            System.out.println("Enter a price level (1-4): ");
+            try {
+                int price = Integer.parseInt(scanner.nextLine().trim());
+                result = processor.getRestaurantsByPriceLevel(name, price);  // processor enforces 1-4
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid selection");
+            }
+        }
+        if (result.isEmpty()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+        System.out.println(result);
+    }
+
     public void showMenu() {
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Neighborhood report\n0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Show neighborhood report\n5: Show restaurants by price level\n0: Exit");
     }
 
     public void start() {
@@ -106,6 +132,8 @@ public class UI {
                 doRestaurantsInNeighborhood(scanner);
             } else if (option == 4) {
                 doNeighborhoodReport(scanner);
+            } else if (option == 5) {
+                doRestaurantsByPriceLevel(scanner);
             } else if (option == 0) {
                 break;
             } else {
