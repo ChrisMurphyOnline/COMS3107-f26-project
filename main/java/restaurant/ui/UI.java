@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 import restaurant.common.Inspection;
+import restaurant.common.NeighborhoodReport;
 import restaurant.common.RestaurantSummary;
 import restaurant.processor.RestaurantProcessor;
 
@@ -59,8 +60,29 @@ public class UI {
         }
     }
 
+    public void doNeighborhoodReport(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String name = scanner.nextLine().trim();
+        if (name.isBlank()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+        Optional<NeighborhoodReport> result;
+        try {
+            result = processor.getNeighborhoodReport(name);
+        } catch (IllegalStateException e) {
+            System.out.println("No data found");
+            return;
+        }
+        if (result.isEmpty()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+        System.out.println(result.get());
+    }
+
     public void showMenu() {
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Neighborhood report\n0: Exit");
     }
 
     public void start() {
@@ -82,6 +104,8 @@ public class UI {
                 doRestaurantInfo(scanner);
             } else if (option == 3) {
                 doRestaurantsInNeighborhood(scanner);
+            } else if (option == 4) {
+                doNeighborhoodReport(scanner);
             } else if (option == 0) {
                 break;
             } else {
